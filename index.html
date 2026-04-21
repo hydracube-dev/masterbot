@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masterbot</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+    <header>
+        <div class="logo">
+            <img src="logo.png" alt="Logo">
+            <span class="logo">Masterbot</span>
+        </div>
+        <nav class="menu">
+            <a href="#">Inicio</a>
+            <a href="#" class="menu-primary">Juega una partida</a>
+            <a href="#">Analizar partida</a>
+            <a href="#">Historial de partidas</a>
+        </nav>
+    </header>
+    <section class="encabezado-1">
+        <h1>Masterbot</h1>
+        <p>Masterbot es un bot de ajedrez que usa el motor de ajedrez
+            Stockfish para analizar partidas y dar consejos.</p>
+        <br>
+        <a href="#contenido-1" class="boton-principal">Comenzar</a>
+    </section>
+    <section class="seccion-info">
+        <h2>¿Cómo funciona Masterbot?</h2>
+        <textarea id="textbox-funciona" class="textbox-seccion"
+            rows="5">Masterbot funciona utilizando el motor de análisis de ajedrez de código abierto "Stockfish", conocido por su alta precisión y rendimiento. A partir de una partida, el bot analiza la situación y todas las posibles jugadas, obteniendo una evaluación de cada una de ellas. También es capaz de analizar partidas pasadas, utilizando el formato PGN.</textarea>
+    </section>
+    <section class="seccion-info">
+        <h2>¿Cómo se puede usar Masterbot?</h2>
+        <textarea id="textbox-usar" class="textbox-seccion"
+            rows="5">Masterbot se puede usar de varias maneras. Se puede usar para jugar una partida de ajedrez contra el bot, para analizar una partida de ajedrez y dar consejos, para ver el historial de partidas del bot, o para entrenar el bot para mejorar su rendimiento.</textarea>
+    </section>
+    <section class="seccion-info">
+        <h2>¿Cómo se puede entrenar Masterbot?</h2>
+        <textarea id="textbox-entrenar" class="textbox-seccion" rows="3">Este bot se hace más intenligente y avanzado con el tiempo, gracias a la IA que lo hace funcionar, que aprende mientras más partidas analiza. Asimismo, el bot está en constantes cambios por parte de sus desarrolladores, incrementando su rendimiento y su capacidad de aprendizaje y análisis.
+        </textarea>
+    </section>
+    <section class="contenido-1" id="contenido-1" class="jugar">
+        <h2>Juega una partida</h2>
+        <p>Juega una partida de ajedrez en solitario o contra el bot.</p>
+        <div class="tablero">
+            <div class="fila">
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">a8</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">b8</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">c8</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">d8</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">e8</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">f8</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">g8</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">h8</span></div>
+            </div>
+            <div class="fila">
+                <div class="casilla-negra"><span class="casilla-nombre-negra">a7</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">b7</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">c7</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">d7</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">e7</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">f7</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">g7</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">h7</span></div>
+            </div>
+            <div class="fila">
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">a6</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">b6</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">c6</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">d6</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">e6</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">f6</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">g6</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">h6</span></div>
+            </div>
+            <div class="fila">
+                <div class="casilla-negra"><span class="casilla-nombre-negra">a5</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">b5</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">c5</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">d5</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">e5</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">f5</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">g5</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">h5</span></div>
+            </div>
+            <div class="fila">
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">a4</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">b4</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">c4</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">d4</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">e4</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">f4</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">g4</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">h4</span></div>
+            </div>
+            <div class="fila">
+                <div class="casilla-negra"><span class="casilla-nombre-negra">a3</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">b3</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">c3</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">d3</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">e3</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">f3</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">g3</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">h3</span></div>
+            </div>
+            <div class="fila">
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">a2</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">b2</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">c2</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">d2</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">e2</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">f2</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">g2</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">h2</span></div>
+            </div>
+            <div class="fila">
+                <div class="casilla-negra"><span class="casilla-nombre-negra">a1</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">b1</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">c1</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">d1</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">e1</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">f1</span></div>
+                <div class="casilla-negra"><span class="casilla-nombre-negra">g1</span></div>
+                <div class="casilla-blanca"><span class="casilla-nombre-blanca">h1</span></div>
+            </div>
+        </div>
+        <div class="controles">
+            <button class="boton-principal">Nueva partida</button>
+            <button class="boton-principal">Reiniciar partida</button>
+            <button class="boton-principal">Deshacer movimiento</button>
+            <button class="boton-principal">Rehacer movimiento</button>
+        </div>
+    </section>
+    <section class="contenido-2">
+        <h2>Analizar partida</h2>
+        <p>Analiza una partida de ajedrez y da consejos.</p>
+    </section>
+    <section class="contenido-3">
+        <h2>Historial de partidas</h2>
+        <p>Ve el historial de partidas del bot.</p>
+    </section>
+    <script src="script.js"></script>
+</body>
+
+</html>
