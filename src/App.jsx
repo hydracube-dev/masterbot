@@ -22,11 +22,7 @@ function App() {
         <p>Masterbot es un bot de ajedrez que usa el motor de ajedrez Stockfish.</p>
       </section>
 
-      {/* --- EL CAMBIO ESTÁ AQUÍ --- */}
-      <div className="partida-layout">
-        <ChessBoard />
-      </div>
-      {/* --------------------------- */}
+      <ChessBoard />
 
       <section className="eula">
         <h2>EULA</h2>
