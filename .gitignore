@@ -24,6 +24,7 @@ desktop.ini
 # Archivos temporales de Editores
 .vscode/
 .idea/
+.cursor/
 *.suo
 *.ntvs*
 *.njsproj
