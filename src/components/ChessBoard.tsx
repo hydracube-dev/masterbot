@@ -1,4 +1,10 @@
-﻿import React, { useEffect, useMemo, useState } from 'react';
+import React, {
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent as ReactMouseEvent,
+  useEffect,
+  useMemo,
+  useState
+} from 'react';
 import './ChessBoard.css';
 import {
   applyMove,
@@ -9,10 +15,11 @@ import {
   isCheckmate,
   isStalemate,
   toSquare
-} from './chessLogic.jsx';
-import { buildPgnDocument, moveToSan } from './pgn.jsx';
+} from './chessLogic';
+import type { GameState, Move, PieceCode, Square } from './chessLogic';
+import { buildPgnDocument, moveToSan } from './pgn';
 
-const PIECE_SRC = {
+const PIECE_SRC: Record<PieceCode, string> = {
   wP: 'pieces/white-pawn.png',
   wR: 'pieces/white-rook.png',
   wN: 'pieces/white-knight.png',
@@ -31,14 +38,14 @@ const columnLabels = ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'];
 const rowLabels = ['8', '7', '6', '5', '4', '3', '2', '1'];
 
 const ChessBoard = () => {
-  const initialState = useMemo(() => createInitialGameState(), []);
-  const [game, setGame] = useState(initialState);
-  const [history, setHistory] = useState([cloneGameState(initialState)]);
-  const [moves, setMoves] = useState([]);
+  const initialState = useMemo<GameState>(() => createInitialGameState(), []);
+  const [game, setGame] = useState<GameState>(initialState);
+  const [history, setHistory] = useState<GameState[]>([cloneGameState(initialState)]);
+  const [moves, setMoves] = useState<Move[]>([]);
   const [cursor, setCursor] = useState(0);
-  const [selectedSquare, setSelectedSquare] = useState(null);
-  const [legalMoves, setLegalMoves] = useState([]);
-  const [promotionMoves, setPromotionMoves] = useState([]);
+  const [selectedSquare, setSelectedSquare] = useState<Square | null>(null);
+  const [legalMoves, setLegalMoves] = useState<Move[]>([]);
+  const [promotionMoves, setPromotionMoves] = useState<Move[]>([]);
   const [showPromotionModal, setShowPromotionModal] = useState(false);
 
   const displayedMoves = useMemo(() => moves.slice(0, cursor), [moves, cursor]);
@@ -77,7 +84,7 @@ const ChessBoard = () => {
   };
 
   useEffect(() => {
-    const handleKeydown = (event) => {
+    const handleKeydown = (event: KeyboardEvent) => {
       if (showPromotionModal && event.key === 'Escape') {
         closePromotionModal();
       }
@@ -91,7 +98,7 @@ const ChessBoard = () => {
     return () => window.removeEventListener('keydown', handleKeydown);
   }, [showPromotionModal]);
 
-  const applyGameMove = (move) => {
+  const applyGameMove = (move: Move) => {
     const nextGame = applyMove(game, move);
     const nextHistory = history.slice(0, cursor + 1).concat(cloneGameState(nextGame));
     const nextMoves = moves.slice(0, cursor).concat(move);
@@ -105,7 +112,7 @@ const ChessBoard = () => {
     closePromotionModal();
   };
 
-  const selectSquare = (square) => {
+  const selectSquare = (square: Square) => {
     const piece = game.board[square];
     if (piece && colorOf(piece) === game.turn) {
       setSelectedSquare(square);
@@ -116,7 +123,7 @@ const ChessBoard = () => {
     setLegalMoves([]);
   };
 
-  const trySquareSelection = (square) => {
+  const trySquareSelection = (square: Square) => {
     const matches = legalMoves.filter((move) => move.to === square);
     if (!selectedSquare || !matches.length) {
       selectSquare(square);
@@ -138,12 +145,12 @@ const ChessBoard = () => {
     applyGameMove(matches[0]);
   };
 
-  const canCapture = (square) => {
+  const canCapture = (square: Square) => {
     const piece = game.board[square];
     return !!piece && colorOf(piece) !== game.turn;
   };
 
-  const cellClassName = (square, isLight) => {
+  const cellClassName = (square: Square, isLight: boolean) => {
     const classes = [isLight ? 'casilla-blanca' : 'casilla-negra'];
     if (square === selectedSquare) classes.push('casilla-seleccionada');
 
@@ -215,7 +222,7 @@ const ChessBoard = () => {
                       onClick={() => trySquareSelection(square)}
                       role="button"
                       tabIndex={0}
-                      onKeyDown={(event) => {
+                      onKeyDown={(event: ReactKeyboardEvent<HTMLDivElement>) => {
                         if (event.key === 'Enter' || event.key === ' ') {
                           event.preventDefault();
                           trySquareSelection(square);
@@ -297,7 +304,7 @@ const ChessBoard = () => {
           role="dialog"
           aria-modal="true"
           aria-label="Promoción de peón"
-          onClick={(event) => {
+          onClick={(event: ReactMouseEvent<HTMLDivElement>) => {
             if (event.target === event.currentTarget) closePromotionModal();
           }}
         >
@@ -305,7 +312,7 @@ const ChessBoard = () => {
             <div className="modal-promocion-titulo">Selecciona promoción</div>
             <div className="promocion-opciones">
               {promotionMoves.map((move) => {
-                const pieceCode = `${game.board[move.from][0]}${move.promotion}`;
+                const pieceCode = `${game.board[move.from]?.[0] ?? game.turn}${move.promotion}` as PieceCode;
                 return (
                   <button key={move.promotion} type="button" onClick={() => applyGameMove(move)}>
                     <img src={PIECE_SRC[pieceCode]} alt={pieceCode} />

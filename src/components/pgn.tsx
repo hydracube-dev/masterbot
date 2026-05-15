@@ -1,10 +1,20 @@
-import { applyMove, colorOf, getLegalMoves, isCheckmate, kingInCheck, toSquare } from './chessLogic.jsx';
+import { applyMove, colorOf, getLegalMoves, isCheckmate, kingInCheck, toSquare } from './chessLogic';
+import type { GameState, Move, Square } from './chessLogic';
 
-const PIECE_SAN = { N: 'N', B: 'B', R: 'R', Q: 'Q', K: 'K' };
+const PIECE_SAN: Record<string, string> = { N: 'N', B: 'B', R: 'R', Q: 'Q', K: 'K' };
 
-function sanDisambiguate(prev, move, typeCode) {
-    const color = colorOf(prev.board[move.from]);
-    const candidates = [];
+type PgnHeaders = {
+    date: string;
+    white: string;
+    black: string;
+};
+
+function sanDisambiguate(prev: GameState, move: Move, typeCode: string): string {
+    const piece = prev.board[move.from];
+    if (!piece) return '';
+
+    const color = colorOf(piece);
+    const candidates: Square[] = [];
 
     for (let f = 0; f < 8; f += 1) {
         for (let r = 1; r <= 8; r += 1) {
@@ -27,7 +37,7 @@ function sanDisambiguate(prev, move, typeCode) {
     return `${filePart}${from[1]}`;
 }
 
-export function moveToSan(prev, move) {
+export function moveToSan(prev: GameState, move: Move): string {
     const piece = prev.board[move.from];
     if (!piece) return '';
 
@@ -58,7 +68,7 @@ export function moveToSan(prev, move) {
     return base;
 }
 
-export function buildPgnDocument(headers, movetext, result) {
+export function buildPgnDocument(headers: PgnHeaders, movetext: string, result: string): string {
     const finalResult = ['1-0', '0-1', '1/2-1/2', '*'].includes(result) ? result : '*';
     const body = movetext.trim() ? `${movetext.trim()} ${finalResult}` : finalResult;
 

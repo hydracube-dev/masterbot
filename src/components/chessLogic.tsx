@@ -1,54 +1,59 @@
 const FILES = 'abcdefgh';
 
-/** @param {string} sq */
-export function parseSquare(sq) {
+export type Color = 'w' | 'b';
+export type PieceType = 'P' | 'R' | 'N' | 'B' | 'Q' | 'K';
+export type PromotionPiece = 'Q' | 'R' | 'B' | 'N';
+export type PieceCode = `${Color}${PieceType}`;
+export type Square = string;
+export type CastleRights = { K: boolean; Q: boolean };
+export type Board = Record<Square, PieceCode | null>;
+
+export type GameState = {
+    board: Board;
+    turn: Color;
+    castling: Record<Color, CastleRights>;
+    epSquare: Square | null;
+};
+
+export type Move = {
+    from: Square;
+    to: Square;
+    promotion?: PromotionPiece;
+    flags?: 'ep' | 'castle';
+};
+
+export function parseSquare(sq: Square): { f: number; r: number } {
     return { f: sq.charCodeAt(0) - 97, r: Number(sq[1]) };
 }
 
-/** @param {number} f @param {number} r */
-export function toSquare(f, r) {
+export function toSquare(f: number, r: number): Square {
     return FILES[f] + r;
 }
 
-/** @param {number} f @param {number} r */
-export function inBounds(f, r) {
+export function inBounds(f: number, r: number): boolean {
     return f >= 0 && f < 8 && r >= 1 && r <= 8;
 }
 
-/** @param {string} piece @returns {'w'|'b'} */
-export function colorOf(piece) {
-    return piece[0];
+export function colorOf(piece: PieceCode): Color {
+    return piece[0] as Color;
 }
 
-/** @param {'w'|'b'} c */
-export function opposite(c) {
+export function opposite(c: Color): Color {
     return c === 'w' ? 'b' : 'w';
 }
 
-/** @typedef {{ K: boolean, Q: boolean }} CastleRights */
-/**
- * @typedef {{
- *   board: Record<string, string | null>,
- *   turn: 'w' | 'b',
- *   castling: { w: CastleRights, b: CastleRights },
- *   epSquare: string | null
- * }} GameState
- */
-
-const ROOK_DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-const BISHOP_DIRS = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
-const KNIGHT_DELTAS = [
+const ROOK_DIRS: Array<[number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+const BISHOP_DIRS: Array<[number, number]> = [[1, 1], [1, -1], [-1, 1], [-1, -1]];
+const KNIGHT_DELTAS: Array<[number, number]> = [
     [1, 2], [2, 1], [2, -1], [1, -2], [-1, -2], [-2, -1], [-2, 1], [-1, 2]
 ];
-const KING_DELTAS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
+const KING_DELTAS: Array<[number, number]> = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]];
 
-/** @param {Record<string, string | null>} board */
-export function cloneBoard(board) {
+export function cloneBoard(board: Board): Board {
     return { ...board };
 }
 
-/** @param {GameState} state */
-export function cloneGameState(state) {
+export function cloneGameState(state: GameState): GameState {
     return {
         board: cloneBoard(state.board),
         turn: state.turn,
@@ -60,8 +65,8 @@ export function cloneGameState(state) {
     };
 }
 
-export function createInitialBoard() {
-    const board = {};
+export function createInitialBoard(): Board {
+    const board: Board = {};
     for (let f = 0; f < 8; f += 1) {
         for (let r = 1; r <= 8; r += 1) {
             board[toSquare(f, r)] = null;
@@ -76,7 +81,7 @@ export function createInitialBoard() {
     return board;
 }
 
-export function createInitialGameState() {
+export function createInitialGameState(): GameState {
     return {
         board: createInitialBoard(),
         turn: 'w',
@@ -88,8 +93,7 @@ export function createInitialGameState() {
     };
 }
 
-/** @param {GameState} state @param {Move} move */
-export function applyMove(state, move) {
+export function applyMove(state: GameState, move: Move): GameState {
     const board = cloneBoard(state.board);
     const piece = board[move.from];
     if (!piece) return cloneGameState(state);
@@ -116,11 +120,12 @@ export function applyMove(state, move) {
     const epVictim = move.flags === 'ep'
         ? toSquare(parseSquare(move.to).f, color === 'w' ? parseSquare(move.to).r - 1 : parseSquare(move.to).r + 1)
         : null;
-    const capOnBoard = move.flags === 'ep' ? board[epVictim] : board[move.to];
-    if (capOnBoard === 'wR' && (move.flags === 'ep' ? epVictim : move.to) === 'h1') castling.w.K = false;
-    if (capOnBoard === 'wR' && (move.flags === 'ep' ? epVictim : move.to) === 'a1') castling.w.Q = false;
-    if (capOnBoard === 'bR' && (move.flags === 'ep' ? epVictim : move.to) === 'h8') castling.b.K = false;
-    if (capOnBoard === 'bR' && (move.flags === 'ep' ? epVictim : move.to) === 'a8') castling.b.Q = false;
+    const captureSquare = move.flags === 'ep' && epVictim ? epVictim : move.to;
+    const capOnBoard = board[captureSquare];
+    if (capOnBoard === 'wR' && captureSquare === 'h1') castling.w.K = false;
+    if (capOnBoard === 'wR' && captureSquare === 'a1') castling.w.Q = false;
+    if (capOnBoard === 'bR' && captureSquare === 'h8') castling.b.K = false;
+    if (capOnBoard === 'bR' && captureSquare === 'a8') castling.b.Q = false;
 
     if (move.flags === 'ep' && epVictim) {
         board[epVictim] = null;
@@ -168,20 +173,19 @@ export function applyMove(state, move) {
     };
 }
 
-/** @param {GameState} state @param {string} from */
-export function getPseudoLegalMoves(state, from) {
+export function getPseudoLegalMoves(state: GameState, from: Square): Move[] {
     const piece = state.board[from];
     if (!piece) return [];
     const color = colorOf(piece);
     const type = piece[1];
     const { f, r } = parseSquare(from);
-    const moves = [];
+    const moves: Move[] = [];
 
-    const add = (to, extra = {}) => {
+    const add = (to: Square, extra: Partial<Move> = {}) => {
         moves.push({ from, to, ...extra });
     };
 
-    const addIfValid = (tf, tr, captureOnly = false) => {
+    const addIfValid = (tf: number, tr: number, captureOnly = false) => {
         if (!inBounds(tf, tr)) return;
         const tsq = toSquare(tf, tr);
         const target = state.board[tsq];
@@ -196,9 +200,9 @@ export function getPseudoLegalMoves(state, from) {
     if (type === 'P') {
         const direction = color === 'w' ? 1 : -1;
         const oneRank = r + direction;
-        const promotions = ['Q', 'R', 'B', 'N'];
+        const promotions: PromotionPiece[] = ['Q', 'R', 'B', 'N'];
 
-        const tryPawnStep = (tf, tr, isCapture) => {
+        const tryPawnStep = (tf: number, tr: number, isCapture: boolean) => {
             if (!inBounds(tf, tr)) return;
             const tsq = toSquare(tf, tr);
             const target = state.board[tsq];
@@ -257,7 +261,7 @@ export function getPseudoLegalMoves(state, from) {
         return moves;
     }
 
-    const slide = (dirs) => {
+    const slide = (dirs: Array<[number, number]>) => {
         for (const [df, dr] of dirs) {
             let nf = f + df;
             let nr = r + dr;
@@ -286,14 +290,13 @@ export function getPseudoLegalMoves(state, from) {
     return moves;
 }
 
-/** @param {Move} a @param {Move} b */
-export function sameMove(a, b) {
+export function sameMove(a: Move, b: Move): boolean {
     return a.from === b.from && a.to === b.to
         && (a.promotion || null) === (b.promotion || null)
         && (a.flags || null) === (b.flags || null);
 }
 
-function castlePathSafe(state, side, squares, kingPiece) {
+function castlePathSafe(state: GameState, side: Color, squares: Square[], kingPiece: PieceCode): boolean {
     const kingSquare = findKingSquare(state.board, side);
     if (!kingSquare) return false;
     for (const square of squares) {
@@ -305,7 +308,7 @@ function castlePathSafe(state, side, squares, kingPiece) {
     return true;
 }
 
-function kingCastlePathOk(state, move) {
+function kingCastlePathOk(state: GameState, move: Move): boolean {
     const piece = state.board[move.from];
     if (!piece || piece[1] !== 'K' || move.flags !== 'castle') return true;
     const color = colorOf(piece);
@@ -324,7 +327,7 @@ function kingCastlePathOk(state, move) {
     return true;
 }
 
-export function getLegalMoves(state, from) {
+export function getLegalMoves(state: GameState, from: Square): Move[] {
     const piece = state.board[from];
     if (!piece || colorOf(piece) !== state.turn) return [];
     return getPseudoLegalMoves(state, from).filter((move) => {
@@ -334,11 +337,11 @@ export function getLegalMoves(state, from) {
     });
 }
 
-export function isLegalMove(state, move) {
+export function isLegalMove(state: GameState, move: Move): boolean {
     return getLegalMoves(state, move.from).some((candidate) => sameMove(candidate, move));
 }
 
-export function hasAnyLegalMove(state) {
+export function hasAnyLegalMove(state: GameState): boolean {
     for (let f = 0; f < 8; f += 1) {
         for (let r = 1; r <= 8; r += 1) {
             const sq = toSquare(f, r);
@@ -349,7 +352,7 @@ export function hasAnyLegalMove(state) {
     return false;
 }
 
-export function findKingSquare(board, color) {
+export function findKingSquare(board: Board, color: Color): Square | null {
     for (let f = 0; f < 8; f += 1) {
         for (let r = 1; r <= 8; r += 1) {
             const sq = toSquare(f, r);
@@ -359,21 +362,21 @@ export function findKingSquare(board, color) {
     return null;
 }
 
-export function kingInCheck(board, color) {
+export function kingInCheck(board: Board, color: Color): boolean {
     const kingSquare = findKingSquare(board, color);
     if (!kingSquare) return false;
     return isSquareAttacked(board, kingSquare, opposite(color));
 }
 
-export function isCheckmate(state) {
+export function isCheckmate(state: GameState): boolean {
     return kingInCheck(state.board, state.turn) && !hasAnyLegalMove(state);
 }
 
-export function isStalemate(state) {
+export function isStalemate(state: GameState): boolean {
     return !kingInCheck(state.board, state.turn) && !hasAnyLegalMove(state);
 }
 
-export function isSquareAttacked(board, sq, byColor) {
+export function isSquareAttacked(board: Board, sq: Square, byColor: Color): boolean {
     const { f, r } = parseSquare(sq);
     const pr = byColor === 'w' ? r - 1 : r + 1;
     for (const df of [-1, 1]) {
