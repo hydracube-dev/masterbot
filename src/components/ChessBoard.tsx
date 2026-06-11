@@ -1,4 +1,5 @@
 import React, {
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
   useEffect,
@@ -199,12 +200,12 @@ const ChessBoard = () => {
   const currentBoard = game.board;
 
   return (
-    <section className="contenido-1 jugar">
+    <section className="contenido-1 jugar" data-scroll-reveal="rise">
       <h2>Juega una partida</h2>
       <p>Juega una partida de ajedrez en solitario o contra el bot.</p>
 
-      <div className="partida-layout">
-        <div className="partida-tablero-col">
+      <div className="partida-layout" data-scroll-reveal="rise">
+        <div className="partida-tablero-col" data-scroll-reveal="left">
           <div className="tablero" role="grid" aria-label="Tablero de ajedrez">
             {rowLabels.map((rowLabel, rowIndex) => (
               <div key={rowLabel} className="fila" role="row">
@@ -214,11 +215,13 @@ const ChessBoard = () => {
                   const pieceCode = currentBoard[square];
                   const pieceSrc = pieceCode ? PIECE_SRC[pieceCode] : null;
                   const pieceAlt = pieceCode ? `${pieceCode[1]} ${pieceCode[0] === 'w' ? 'blanco' : 'negro'}` : '';
+                  const squareStyle = { '--square-index': rowIndex * 8 + columnIndex } as CSSProperties;
 
                   return (
                     <div
                       key={square}
                       className={cellClassName(square, isLight)}
+                      style={squareStyle}
                       onClick={() => trySquareSelection(square)}
                       role="button"
                       tabIndex={0}
@@ -239,7 +242,7 @@ const ChessBoard = () => {
           </div>
         </div>
 
-        <aside className="panel-partida" aria-label="Registro de la partida">
+        <aside className="panel-partida" aria-label="Registro de la partida" data-scroll-reveal="right">
           <h3 className="panel-partida-titulo">Movimientos</h3>
           <div className="movimientos-scroll">
             <table className="tabla-movimientos">

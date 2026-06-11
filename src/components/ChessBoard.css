@@ -20,6 +20,7 @@
     margin: 0 auto 1.5rem;
     position: relative;
     z-index: 1;
+    perspective: 900px;
 }
 
 .partida-tablero-col {
@@ -30,6 +31,8 @@
     display: flex;
     flex-direction: column;
     margin: 0;
+    transform-origin: center;
+    animation: board-settle 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .fila {
@@ -42,7 +45,10 @@
     height: 64px;
     position: relative;
     border: 1px solid var(--border);
-    transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
+    animation: square-rise 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc((var(--square-index, 0) * 8ms) + 120ms);
+    will-change: transform, opacity;
 }
 
 .casilla-blanca {
@@ -57,6 +63,8 @@
 .casilla-negra:hover {
     border-color: var(--border-hover);
     box-shadow: inset 0 0 12px var(--accent-glow);
+    transform: translateY(-1px) scale(1.015);
+    z-index: 2;
 }
 
 .casilla-blanca.casilla-seleccionada,
@@ -64,6 +72,7 @@
     border-color: var(--accent);
     box-shadow: inset 0 0 0 3px rgba(0, 212, 170, 0.95), inset 0 0 18px var(--accent-glow);
     z-index: 1;
+    animation: selected-breathe 1.6s ease-in-out infinite;
 }
 
 .casilla-blanca.casilla-legal,
@@ -214,6 +223,15 @@
     object-fit: contain;
     pointer-events: none;
     user-select: none;
+    animation: piece-arrive 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc((var(--square-index, 0) * 8ms) + 220ms);
+    transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.casilla-blanca:hover .pieza,
+.casilla-negra:hover .pieza {
+    transform: scale(1.07);
+    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.28));
 }
 
 .panel-partida {
@@ -226,6 +244,13 @@
     border-radius: 12px;
     box-shadow: 0 0 20px var(--accent-glow);
     text-align: left;
+    transition: transform 0.24s ease, box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.panel-partida:hover {
+    transform: translateY(-3px);
+    border-color: var(--accent);
+    box-shadow: 0 0 26px var(--accent-glow), 0 14px 32px rgba(0, 0, 0, 0.22);
 }
 
 .panel-partida-titulo {
@@ -276,10 +301,30 @@
     color: var(--text-primary);
 }
 
+.tabla-movimientos tbody tr {
+    animation: move-row-in 0.22s ease both;
+}
+
 .controles {
     display: flex;
     justify-content: center;
     gap: 1rem;
+}
+
+.controles .boton-principal {
+    animation: control-pop 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.controles .boton-principal:nth-child(2) {
+    animation-delay: 80ms;
+}
+
+.controles .boton-principal:nth-child(3) {
+    animation-delay: 160ms;
+}
+
+.controles .boton-principal:nth-child(4) {
+    animation-delay: 240ms;
 }
 
 .boton-principal {
@@ -330,6 +375,7 @@ button.boton-principal:hover:not(:disabled) {
     border-top: 1px solid var(--border);
     border-radius: 8px;
     box-shadow: 0 0 20px var(--accent-glow), 0 0 40px rgba(0, 212, 170, 0.08);
+    overflow: hidden;
 }
 
 .jugar h2 {
@@ -342,4 +388,82 @@ button.boton-principal:hover:not(:disabled) {
     font-size: 1.5rem;
     color: var(--text-muted);
     margin-bottom: 2rem;
+}
+
+@keyframes board-settle {
+    from {
+        opacity: 0;
+        transform: rotateX(8deg) translateY(18px) scale(0.98);
+        filter: blur(6px);
+    }
+    to {
+        opacity: 1;
+        transform: rotateX(0) translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes square-rise {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.92);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes piece-arrive {
+    from {
+        opacity: 0;
+        transform: translateY(-8px) scale(0.82);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@keyframes selected-breathe {
+    0%,
+    100% {
+        box-shadow: inset 0 0 0 3px rgba(0, 212, 170, 0.95), inset 0 0 18px var(--accent-glow);
+    }
+    50% {
+        box-shadow: inset 0 0 0 3px rgba(0, 212, 170, 1), inset 0 0 28px rgba(0, 212, 170, 0.28);
+    }
+}
+
+@keyframes move-row-in {
+    from {
+        opacity: 0;
+        transform: translateX(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes control-pop {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tablero,
+    .casilla-blanca,
+    .casilla-negra,
+    .pieza,
+    .tabla-movimientos tbody tr,
+    .controles .boton-principal {
+        animation: none !important;
+    }
 }

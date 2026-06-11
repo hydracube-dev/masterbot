@@ -30,6 +30,7 @@ body {
     font-weight: 400;
     line-height: 1.5;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
 }
 
 /* Subtle grid background for depth */
@@ -43,6 +44,36 @@ body::before {
     background-size: 64px 64px;
     pointer-events: none;
     z-index: 0;
+    animation: grid-drift 18s linear infinite;
+}
+
+.app-container {
+    animation: page-fade-in 0.55s ease both;
+}
+
+[data-scroll-reveal] {
+    opacity: 0;
+    transform: translateY(28px) scale(0.98);
+    transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+    filter: blur(6px);
+    will-change: opacity, transform, filter;
+}
+
+[data-scroll-reveal="left"] {
+    transform: translateX(-34px) scale(0.98);
+}
+
+[data-scroll-reveal="right"] {
+    transform: translateX(34px) scale(0.98);
+}
+
+[data-scroll-reveal].is-visible {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    filter: blur(0);
 }
 
 header {
@@ -55,6 +86,7 @@ header {
     max-width: 1200px;
     margin: 0 auto;
     border-bottom: 1px solid var(--border);
+    animation: header-drop 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .logo {
@@ -66,6 +98,13 @@ header {
     height: 46px;
     width: auto;
     filter: brightness(1.1);
+    animation: logo-float 4.8s ease-in-out infinite;
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.logo:hover img {
+    transform: translateY(-2px) rotate(-2deg);
+    filter: brightness(1.25) drop-shadow(0 0 14px var(--accent-glow));
 }
 
 .logo span {
@@ -74,6 +113,7 @@ header {
     color: var(--accent);
     margin-left: 1rem;
     font-family: 'Bebas Neue', sans-serif;
+    animation: text-glow 4.8s ease-in-out infinite;
 }
 
 .menu {
@@ -83,14 +123,29 @@ header {
 }
 
 .menu a {
+    position: relative;
+    overflow: hidden;
     font-size: 0.875rem;
     font-weight: 500;
     color: var(--text-muted);
     text-decoration: none;
     padding: 0.5rem 1rem;
     border-radius: 6px;
-    transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    transition: color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
     border: 1px solid transparent;
+}
+
+.menu a::after {
+    content: '';
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 0.35rem;
+    height: 1px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.22s ease;
 }
 
 .menu a:hover {
@@ -98,6 +153,11 @@ header {
     background: var(--bg-elevated);
     border-color: var(--border-hover);
     box-shadow: 0 0 20px var(--accent-glow);
+    transform: translateY(-2px);
+}
+
+.menu a:hover::after {
+    transform: scaleX(1);
 }
 
 .menu a:focus-visible {
@@ -126,6 +186,12 @@ header {
     font-size: 6rem;
     color: var(--accent);
     margin-bottom: 0.5rem;
+    animation: hero-title-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    text-shadow: 0 0 28px rgba(0, 212, 170, 0.16);
+}
+
+.encabezado-1 p {
+    animation: hero-copy-in 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.24s both;
 }
 
 .contenido-1 {
@@ -197,7 +263,7 @@ header {
     text-decoration: none;
     border-radius: 12px;
     cursor: pointer;
-    transition: filter 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    transition: filter 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease, transform 0.2s ease;
 }
 
 button.boton-principal:disabled {
@@ -216,6 +282,11 @@ a.boton-principal:hover,
 button.boton-principal:hover:not(:disabled) {
     filter: brightness(1.1);
     box-shadow: 0 0 20px var(--accent-glow);
+    transform: translateY(-2px);
+}
+
+button.boton-principal:active:not(:disabled) {
+    transform: translateY(0) scale(0.98);
 }
 
 /* Secciones de info con textbox */
@@ -543,6 +614,7 @@ button.boton-principal:hover:not(:disabled) {
     justify-content: center;
     background: rgba(8, 9, 12, 0.72);
     backdrop-filter: blur(4px);
+    animation: modal-backdrop-in 0.22s ease both;
 }
 
 .modal-promocion[hidden] {
@@ -555,6 +627,7 @@ button.boton-principal:hover:not(:disabled) {
     border: 1px solid var(--border-hover);
     border-radius: 14px;
     box-shadow: 0 0 32px var(--accent-glow);
+    animation: modal-card-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .modal-promocion-titulo {
@@ -577,12 +650,13 @@ button.boton-principal:hover:not(:disabled) {
     border-radius: 10px;
     background: var(--bg-secondary);
     cursor: pointer;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
 }
 
 .promocion-opciones button:hover {
     border-color: var(--accent);
     box-shadow: 0 0 16px var(--accent-glow);
+    transform: translateY(-2px) scale(1.04);
 }
 
 .promocion-opciones img {
@@ -654,4 +728,114 @@ a:hover {
 a:focus-visible {
     outline: 1px solid var(--accent);
     outline-offset: 2px;
+}
+
+@keyframes page-fade-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes header-drop {
+    from {
+        opacity: 0;
+        transform: translateY(-18px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes hero-title-in {
+    from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.96);
+        filter: blur(8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+    }
+}
+
+@keyframes hero-copy-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes grid-drift {
+    from {
+        background-position: 0 0, 0 0;
+    }
+    to {
+        background-position: 64px 64px, 64px 64px;
+    }
+}
+
+@keyframes logo-float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+    50% {
+        transform: translateY(-4px);
+    }
+}
+
+@keyframes text-glow {
+    0%,
+    100% {
+        text-shadow: 0 0 0 rgba(0, 212, 170, 0);
+    }
+    50% {
+        text-shadow: 0 0 20px rgba(0, 212, 170, 0.22);
+    }
+}
+
+@keyframes modal-backdrop-in {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes modal-card-in {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.94);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    [data-scroll-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+    }
 }

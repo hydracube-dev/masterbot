@@ -1,7 +1,34 @@
-import React from 'react';
+import React, { useEffect } from 'react';
 import ChessBoard from './components/ChessBoard';
 
 function App() {
+  useEffect(() => {
+    const revealItems = document.querySelectorAll<HTMLElement>('[data-scroll-reveal]');
+
+    if (!('IntersectionObserver' in window)) {
+      revealItems.forEach((item) => item.classList.add('is-visible'));
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        });
+      },
+      {
+        threshold: 0.16,
+        rootMargin: '0px 0px -8% 0px'
+      }
+    );
+
+    revealItems.forEach((item) => observer.observe(item));
+
+    return () => observer.disconnect();
+  }, []);
+
   return (
     <div className="app-container">
       <header>
@@ -17,16 +44,16 @@ function App() {
         </nav>
       </header>
 
-      <section className="encabezado-1">
+      <section className="encabezado-1" data-scroll-reveal="rise">
         <h1>Masterbot</h1>
         <p>Masterbot es un bot de ajedrez que usa el motor de ajedrez Stockfish.</p>
       </section>
 
       <ChessBoard />
 
-      <section className="eula">
+      <section className="eula" data-scroll-reveal="rise">
         <h2>EULA</h2>
-        <p>Para ver el EULA haz click <a href="eula.html"><b>aquí</b></a>.</p>
+        <p>Para ver el EULA haz click <a href="../static/eula.html"><b>aquí</b></a>.</p>
       </section>
     </div>
   );
